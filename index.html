@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Clinical Protocol: Hypernatremia Management & Free Water Deficit Calculator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      background: #f4f7fc;
+      padding: 20px;
+      color: #1a2634;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      background: white;
+      border-radius: 28px;
+      padding: 30px 35px 40px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.09);
+    }
+    h1 {
+      font-size: 2.3rem;
+      font-weight: 600;
+      color: #0b2b4a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px solid #e6f0fa;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    h1 small {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1f4a6b;
+      background: #e7f1fa;
+      padding: 4px 16px;
+      border-radius: 30px;
+      letter-spacing: 0.3px;
+    }
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #153b5a;
+      margin: 30px 0 16px 0;
+      padding-left: 14px;
+      border-left: 6px solid #2b7fc2;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      background: #dbeafe;
+      color: #1e4f7a;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 12px;
+      border-radius: 20px;
+      margin-left: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin: 16px 0 12px;
+    }
+    .card {
+      background: #f9fbfe;
+      border-radius: 20px;
+      padding: 18px 22px 22px;
+      border: 1px solid #e2ebf3;
+      transition: 0.2s;
+    }
+    .card:hover {
+      border-color: #b6d0e8;
+      background: #f8faff;
+    }
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #003366;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card ul, .card ol {
+      padding-left: 20px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #1f3347;
+    }
+    .card li {
+      margin-bottom: 6px;
+    }
+    .highlight-box {
+      background: #e6f3ff;
+      border-radius: 20px;
+      padding: 20px 24px;
+      margin: 24px 0 16px;
+      border-left: 6px solid #1a6fb0;
+    }
+    .formula-box {
+      background: #f2f6fa;
+      border-radius: 18px;
+      padding: 18px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      border: 1px dashed #7a9fc7;
+      margin: 10px 0 16px;
+      overflow-x: auto;
+      background: #f6faff;
+    }
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: center;
+      margin: 12px 0;
+    }
+    .tag {
+      background: #e9eef4;
+      border-radius: 30px;
+      padding: 4px 16px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1f4970;
+    }
+    .rate-critical {
+      background: #fef1e6;
+      border-radius: 16px;
+      padding: 18px 22px;
+      border: 1px solid #fadbc4;
+      margin: 18px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      margin: 14px 0 8px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    th {
+      text-align: left;
+      background: #e9f0f7;
+      padding: 12px 14px;
+      font-weight: 600;
+      color: #003d66;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #dee8f2;
+    }
+    .footnote {
+      margin-top: 35px;
+      padding-top: 22px;
+      border-top: 1px solid #d9e2ec;
+      font-size: 0.85rem;
+      color: #3e5b77;
+    }
+    .calculator-panel {
+      background: #f6f9fe;
+      border-radius: 22px;
+      padding: 20px 25px;
+      margin: 20px 0 18px;
+      border: 1px solid #cddef0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      align-items: flex-end;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 110px;
+    }
+    .input-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1e496b;
+      margin-bottom: 4px;
+    }
+    .input-group input, .input-group select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #ccdbe9;
+      font-size: 0.9rem;
+      background: white;
+    }
+    .calc-results {
+      background: white;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin: 18px 0 10px;
+      border: 1px solid #d4e2f2;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .calc-results strong {
+      color: #003b6f;
+    }
+    .button {
+      background: #1b5a8c;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+      margin-top: 8px;
+    }
+    .button:hover {
+      background: #0e4370;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .checklist-item input[type="checkbox"] {
+      margin-top: 5px;
+      transform: scale(1.1);
+    }
+    .unit-toggle {
+      display: flex;
+      gap: 4px;
+      background: #eef3f8;
+      border-radius: 30px;
+      padding: 3px;
+      margin-left: auto;
+    }
+    .unit-btn {
+      padding: 5px 16px;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.8rem;
+      border-radius: 20px;
+      cursor: pointer;
+      color: #2b4e6e;
+    }
+    .unit-btn.active {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      color: #0b2b4a;
+    }
+    @media (max-width: 700px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 20px;
+      }
+      .calculator-panel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>
+    🧂 Hypernatremia Protocol
+    <small id="versionDisplay">v2.0 · 2026</small>
+  </h1>
+
+  <!-- SECTION 1: Initial Assessment -->
+  <h2 id="section1">1. Initial Assessment</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>🔍 Confirm & Classify</h3>
+      <ul>
+        <li><strong>Confirm</strong> with repeat serum Na⁺.</li>
+        <li><strong>Acute</strong>: &lt; 48 hours since onset.</li>
+        <li><strong>Chronic</strong>: &gt; 48 hours or unknown.</li>
+        <li><strong>Severity</strong>: Mild (145–150), Moderate (151–155), Severe (&gt;155 mmol/L).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>💧 Volume Status & Urine</h3>
+      <ul>
+        <li><strong>Hypovolemic</strong>: ↓ turgor, tachycardia.</li>
+        <li><strong>Euvolemic</strong>: Pure water loss.</li>
+        <li><strong>Hypervolemic</strong>: Edema, JVP↑.</li>
+        <li><em>Uosm &lt;300 = water diuresis (DI); &gt;600 = renal conservation.</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Core Treatment Principles -->
+  <h2 id="section2">2. Core Correction Rules</h2>
+  <div class="highlight-box">
+    <strong>📌 Golden Rule:</strong> Acute can correct faster; chronic must be slow. Brain adapts with organic osmolytes in chronic hypernatremia, risking cerebral edema if overcorrected.
+  </div>
+  <div class="grid-2">
+    <div class="card" style="border-left: 4px solid #198038;">
+      <h3>⚡ Acute (&lt;48h)</h3>
+      <ul>
+        <li><strong>Goal:</strong> 1–2 mEq/L/hour initially.</li>
+        <li>Max ~10–12 mEq/L in 24h.</li>
+        <li>Monitor Na⁺ every 1–2 hours.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid #b5481a;">
+      <h3>🐢 Chronic (&gt;48h)</h3>
+      <ul>
+        <li><strong>Goal:</strong> ≤ 0.5 mEq/L/hour.</li>
+        <li>Max 8–12 mEq/L per 24h.</li>
+        <li>Monitor Na⁺ every 4–6 hours.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 3: INTERACTIVE FREE WATER DEFICIT CALCULATOR -->
+  <h2 id="section3">3. Free Water Deficit & Infusion Planner <span class="badge">SI / US units</span></h2>
+  <div class="calculator-panel">
+    <div class="input-group">
+      <label>Weight</label>
+      <input type="number" id="weightInput" placeholder="70" value="70" step="0.1">
+    </div>
+    <div class="input-group">
+      <label>Unit</label>
+      <select id="weightUnitSelect">
+        <option value="kg" selected>kg</option>
+        <option value="lb">lb</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Sex / Age factor</label>
+      <select id="sexFactor">
+        <option value="0.6">Male (0.6)</option>
+        <option value="0.5" selected>Female (0.5)</option>
+        <option value="0.45">Elderly/Child (0.45)</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Current Na⁺ (mEq/L)</label>
+      <input type="number" id="naCurrent" value="156" step="1" min="145">
+    </div>
+    <div class="input-group">
+      <label>Desired Na⁺ (mEq/L)</label>
+      <input type="number" id="naDesired" value="145" step="1" min="135">
+    </div>
+    <button class="button" id="calcBtn">↻ Calculate</button>
+  </div>
+
+  <div class="calc-results" id="calcOutput">
+    <strong>🔢 Enter values and press Calculate.</strong> Results will appear here including free water deficit, preferred fluid (D5W), rate limits, and hyperglycemia caution.
+  </div>
+  <div class="flex-row">
+    <span class="tag">💧 Preferred fluid: D5W (0 mmol Na⁺/L)</span>
+    <span class="tag">⚠️ D5W max rate ~0.35 g/kg/h glucose to avoid hyperglycemia</span>
+    <span class="tag">🧠 Re-check Na⁺ every 4-6h</span>
+  </div>
+
+  <!-- SECTION 4: Step-by-Step Checklist -->
+  <h2 id="section4">4. Step‑by‑Step Treatment Checklist</h2>
+  <div style="background: #f7faff; border-radius: 20px; padding: 8px 24px 20px 24px; border: 1px solid #d7e4f0;">
+    <div class="checklist-item">
+      <input type="checkbox" id="step1"><label for="step1"><strong>Resuscitate if hypovolemic:</strong> Isotonic saline (0.9% NaCl) boluses (15–20 mL/kg dogs, 5–10 mL/kg cats) before free water.</label>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" id="step2"><label for="step2"><strong>Calculate FWD</strong> using the interactive calculator above.</label>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" id="step3"><label for="step3"><strong>Choose fluid:</strong> 5% Dextrose in Water (D5W) IV (preferred for pure free water). Oral water if alert and mild.</label>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" id="step4"><label for="step4"><strong>Set correction rate:</strong> Divide FWD over 24–72h based on chronicity. Use calculator output for mL/hour.</label>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" id="step5"><label for="step5"><strong>Monitor Na⁺ every 4–6h</strong> (more often if acute/severe). Adjust rate if drop exceeds target.</label>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" id="step6"><label for="step6"><strong>Treat underlying cause:</strong> Desmopressin for DI, insulin for hyperglycemia, stop offending drugs.</label>
+    </div>
+    <button class="button" id="resetChecklist" style="margin-top:10px; background:#4a627a;">↺ Reset Checklist</button>
+  </div>
+
+  <!-- SECTION 5: Fluid Table with Adrogué example -->
+  <h2 id="section5">5. Infusate Reference & Adrogué–Madias Insight</h2>
+  <table>
+    <tr><th>Fluid</th><th>Na⁺ (mmol/L)</th><th>Clinical Use</th></tr>
+    <tr><td>5% Dextrose (D5W)</td><td>0</td><td>Preferred free water; watch glucose load</td></tr>
+    <tr><td>0.45% NaCl</td><td>77</td><td>Hypotonic, moderate free water</td></tr>
+    <tr><td>0.9% NaCl</td><td>154</td><td>Volume resuscitation only</td></tr>
+    <tr><td>Ringer’s Lactate</td><td>130</td><td>Resuscitation, balanced</td></tr>
+  </table>
+  <div style="background: #f2f6fc; border-radius: 16px; padding: 14px 20px; margin-top: 12px; font-size:0.95rem;">
+    <strong>📐 Adrogué–Madias example:</strong> For a 70 kg male (TBW 42L) with Na⁺ 160, 1L D5W changes Na⁺ by <strong>−3.7 mEq/L</strong>. <em>Formula: ΔNa⁺ = (infusate Na – serum Na) / (TBW+1)</em>.
+  </div>
+
+  <!-- SECTION 6: Updated Cautions -->
+  <h2 id="section6">6. Safety & Recent Evidence</h2>
+  <div class="rate-critical">
+    <strong>⚠️ Reconciling new data:</strong> A 2025 meta-analysis suggests faster correction (&gt;0.5 mEq/L/h) may reduce mortality in severe ICU hypernatremia without extra neurological harm. <strong>However, for chronic/asymptomatic hypernatremia, ≤0.5 mEq/L/h remains standard.</strong> Use 1-2 mEq/L/h only in first 2-3 hours for seizures/coma or acute severe symptoms. Always prioritize neurological checks.
+  </div>
+  <div class="flex-row" style="margin-top:14px;">
+    <span class="tag">📊 Monitor glucose if using D5W (max ~0.35g/kg/h)</span>
+    <span class="tag">🧠 Watch for headache, confusion (cerebral edema)</span>
+    <span class="tag">💊 Desmopressin if central DI</span>
+  </div>
+
+  <div class="footnote">
+    <strong>References:</strong> 2024 AAHA Fluid Therapy Guidelines, Society for Endocrinology (2024), Adrogué–Madias formula, 2025 systematic review, NHSAAA 2026. <br>
+    <span style="display:inline-block; margin-top:10px;">⚕️ <em>Educational tool. Individualize treatment. Verify all calculations.</em></span>
+    <div style="margin-top:8px; font-size:0.8rem;" id="lastModified"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- DOM elements -----
+    const weightInput = document.getElementById('weightInput');
+    const weightUnitSelect = document.getElementById('weightUnitSelect');
+    const sexFactorSelect = document.getElementById('sexFactor');
+    const naCurrentInput = document.getElementById('naCurrent');
+    const naDesiredInput = document.getElementById('naDesired');
+    const calcBtn = document.getElementById('calcBtn');
+    const calcOutput = document.getElementById('calcOutput');
+
+    // Unit conversion: returns weight in kg
+    function getWeightKg() {
+      let w = parseFloat(weightInput.value);
+      if (isNaN(w) || w <= 0) return NaN;
+      if (weightUnitSelect.value === 'lb') {
+        return w * 0.45359237;
+      }
+      return w;
+    }
+
+    // D5W glucose safety: typical max glucose infusion ~0.35 g/kg/h to avoid severe hyperglycemia.
+    // D5W = 5 g dextrose per 100 mL = 50 g/L. So 1 mL = 0.05 g dextrose.
+    function getMaxD5WRatePerHour(weightKg) {
+      const maxGlucoseRatePerKg = 0.35; // g/kg/h
+      const maxGlucosePerHour = maxGlucoseRatePerKg * weightKg; // g/h
+      const dextrosePerMl = 0.05; // g/mL for D5W
+      return maxGlucosePerHour / dextrosePerMl; // mL/h
+    }
+
+    function performCalculation() {
+      const weightKg = getWeightKg();
+      const naCurrent = parseFloat(naCurrentInput.value);
+      const naDesired = parseFloat(naDesiredInput.value);
+      const tbwFactor = parseFloat(sexFactorSelect.value);
+
+      // Validation
+      if (isNaN(weightKg) || weightKg <= 0) {
+        calcOutput.innerHTML = '<strong style="color:#b13e1d;">⚠️ Please enter a valid weight.</strong>';
+        return;
+      }
+      if (isNaN(naCurrent) || naCurrent < 130 || naCurrent > 200) {
+        calcOutput.innerHTML = '<strong style="color:#b13e1d;">⚠️ Current Na⁺ must be between 130 and 200 mEq/L.</strong>';
+        return;
+      }
+      if (isNaN(naDesired) || naDesired < 130 || naDesired > 160) {
+        calcOutput.innerHTML = '<strong style="color:#b13e1d;">⚠️ Desired Na⁺ should be 130–160 mEq/L (typical 140-145).</strong>';
+        return;
+      }
+      if (naDesired >= naCurrent) {
+        calcOutput.innerHTML = '<strong style="color:#b13e1d;">⚠️ Desired Na⁺ must be lower than current Na⁺.</strong>';
+        return;
+      }
+
+      const TBW = tbwFactor * weightKg; // in liters
+      // Free water deficit (L) = TBW * ((current Na / desired Na) - 1)
+      const fwdLiters = TBW * ((naCurrent / naDesired) - 1);
+      const fwdMl = fwdLiters * 1000;
+
+      // Maximum safe D5W rate based on glucose limit
+      const maxD5WRateGlucose = getMaxD5WRatePerHour(weightKg);
+
+      // Correction speed suggestions
+      const acuteRatePerHour = 1.5; // mEq/L/h midpoint
+      const chronicRatePerHour = 0.5;
+      // Time to correct based on desired drop
+      const deltaNa = naCurrent - naDesired;
+      const hoursAcute = deltaNa / acuteRatePerHour;
+      const hoursChronic = deltaNa / chronicRatePerHour;
+
+      // Infusion rate mL/h for D5W over the correction period (approx)
+      const rateAcuteMlPerH = hoursAcute > 0 ? fwdMl / hoursAcute : 0;
+      const rateChronicMlPerH = hoursChronic > 0 ? fwdMl / hoursChronic : 0;
+
+      // Build output HTML
+      let html = `
+        <div style="display:flex; flex-wrap:wrap; gap:25px; align-items:flex-start;">
+          <div>
+            <strong>🧮 Free Water Deficit:</strong> <span style="font-size:1.2rem;font-weight:700;">${fwdLiters.toFixed(2)} L</span> (${fwdMl.toFixed(0)} mL)<br>
+            <strong>📊 TBW used:</strong> ${TBW.toFixed(1)} L (factor ${tbwFactor})<br>
+            <strong>🔻 Na⁺ drop needed:</strong> ${deltaNa.toFixed(1)} mEq/L
+          </div>
+          <div>
+            <strong>⚡ Acute plan (~1.5 mEq/L/h):</strong><br>
+            • Infuse over ~${hoursAcute.toFixed(1)} h<br>
+            • D5W rate: <strong>${rateAcuteMlPerH.toFixed(0)} mL/h</strong><br>
+            <span style="font-size:0.85rem;">(max 24h drop ~10-12 mEq/L)</span>
+          </div>
+          <div>
+            <strong>🐢 Chronic plan (≤0.5 mEq/L/h):</strong><br>
+            • Infuse over ~${hoursChronic.toFixed(1)} h (often 48-72h)<br>
+            • D5W rate: <strong>${rateChronicMlPerH.toFixed(0)} mL/h</strong><br>
+            <span style="font-size:0.85rem;">(target ≤12 mEq/day)</span>
+          </div>
+        </div>
+        <div style="margin-top:16px; background:#fff7e6; padding:12px 16px; border-radius:14px;">
+          <strong>⚠️ D5W glucose safety cap:</strong> Max recommended D5W rate to avoid significant hyperglycemia ≈ <strong>${maxD5WRateGlucose.toFixed(0)} mL/h</strong> (0.35 g glucose/kg/h). 
+          ${rateAcuteMlPerH > maxD5WRateGlucose ? '<span style="color:#b13e1d;">⚠️ Acute rate exceeds glucose safety limit – consider 0.45% NaCl or split infusion.</span>' : ''}
+          ${rateChronicMlPerH > maxD5WRateGlucose ? '<span style="color:#b13e1d;">⚠️ Chronic rate exceeds glucose limit – extend correction time or use hypotonic saline.</span>' : ''}
+        </div>
+        <div style="margin-top:10px; font-size:0.9rem; color:#2c4b6b;">
+          💡 <em>Always monitor blood glucose if using D5W. For pure water replacement, D5W is preferred. Use 0.45% NaCl if glucose intolerance.</em>
+        </div>
+      `;
+      calcOutput.innerHTML = html;
+    }
+
+    // Event listeners
+    calcBtn.addEventListener('click', performCalculation);
+
+    // Optional: live calculation on input change (careful with performance)
+    weightInput.addEventListener('input', performCalculation);
+    weightUnitSelect.addEventListener('change', performCalculation);
+    sexFactorSelect.addEventListener('change', performCalculation);
+    naCurrentInput.addEventListener('input', performCalculation);
+    naDesiredInput.addEventListener('input', performCalculation);
+
+    // Reset checklist
+    document.getElementById('resetChecklist').addEventListener('click', function(){
+      const checkboxes = document.querySelectorAll('.checklist-item input[type="checkbox"]');
+      checkboxes.forEach(cb => cb.checked = false);
+    });
+
+    // Set last modified date dynamically
+    try {
+      const lastMod = new Date(document.lastModified);
+      document.getElementById('lastModified').textContent = '📅 Last updated: ' + lastMod.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+    } catch(e) {}
+
+    // Initial calculation on page load
+    performCalculation();
+  })();
+</script>
+</body>
+</html>
